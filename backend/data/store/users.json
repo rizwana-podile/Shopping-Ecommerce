@@ -1,0 +1,184 @@
+[
+  {
+    "_id": "doc_j9qvc2lnxmtogj0kl",
+    "name": "zaaru",
+    "email": "zaaru@gmail.ocm",
+    "password": "$2a$10$Cn6BFYGLhrTA0ebuPA2yYu.o2TPS6E9RtJUYZqWMRMC27IW.s9rK.",
+    "role": "customer",
+    "phone": "9391337242",
+    "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=zaaru",
+    "addresses": [],
+    "createdAt": "2026-09-05T14:07:27.141Z",
+    "updatedAt": "2026-09-05T14:07:27.141Z"
+  },
+  {
+    "_id": "doc_ldmpsga4zmtlc3gpt",
+    "name": "raizzz",
+    "email": "raizz@gmail.com",
+    "password": "$2a$10$m3k1YkZTuDNiDtJSrJUj9e3m1rATFiFXnL9SCjKLNh2zEIkhkJiLy",
+    "role": "customer",
+    "phone": "9391337242",
+    "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=raizzz",
+    "addresses": [
+      {
+        "_id": "addr_mtlc71q5x86y3",
+        "fullName": "raziii",
+        "phone": "9391337242",
+        "street": "5-126",
+        "city": "Narasaraopet",
+        "state": "AndhraPradesh",
+        "pincode": "522601",
+        "type": "Home",
+        "isDefault": true
+      }
+    ],
+    "createdAt": "2026-09-03T09:40:04.577Z",
+    "updatedAt": "2026-09-03T09:42:51.773Z"
+  },
+  {
+    "_id": "doc_4tqodt1bvmtlc08m5",
+    "name": "zamil",
+    "email": "rahul.sharma@example.com",
+    "password": "$2a$10$kawRKQq/htiA.KNmgnjj9eUoEB1byaI6XZUo277paE3rlbbpldrSe",
+    "role": "customer",
+    "phone": "9121502400",
+    "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=zamil",
+    "addresses": [],
+    "createdAt": "2026-09-03T09:37:34.109Z",
+    "updatedAt": "2026-09-03T09:37:34.109Z"
+  },
+  {
+    "_id": "doc_hvouigbf5mtl53l76",
+    "name": "Rizzzz",
+    "email": "rizz@gmail.com",
+    "password": "$2a$10$7jmDl2zTS3vs9uZp9yW.l.OdJJ0m8uTZQxNy0685yd6qTXhxuyhbO",
+    "role": "customer",
+    "phone": "9121502400",
+    "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Rizzzz",
+    "addresses": [
+      {
+        "_id": "addr_mtl5fywmhdvnk",
+        "fullName": "Riz",
+        "phone": "9963031240",
+        "street": "Chinnaturkapalem,5-126",
+        "city": "Narasaraopet",
+        "state": "AndhraPradesh",
+        "pincode": "522601",
+        "type": "Home",
+        "isDefault": true
+      }
+    ],
+    "createdAt": "2026-09-03T06:24:13.074Z",
+    "updatedAt": "2026-09-03T06:33:50.710Z"
+  },
+  {
+    "_id": "doc_upbqjn04hmtl20kgd",
+    "name": "Vikram Singh (Courier Agent)",
+    "email": "delivery@shopsphere.com",
+    "password": "$2a$10$9U.8nRVI/gpsLN1yipd2q.bxXgYjGAF1OOdIDXq5XH3keGwsuuuVi",
+    "role": "delivery",
+    "phone": "+91 98765 00004",
+    "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
+    "addresses": [
+      {
+        "fullName": "SphereLogistics Hub #12",
+        "phone": "+91 98765 00004",
+        "street": "Plot 45, Okhla Industrial Area Phase 3",
+        "city": "New Delhi",
+        "state": "Delhi",
+        "pincode": "110020",
+        "type": "Work",
+        "isDefault": true
+      }
+    ],
+    "createdAt": "2026-09-03T04:57:53.293Z",
+    "updatedAt": "2026-09-03T04:57:53.293Z"
+  },
+  {
+    "_id": "doc_y259t4k8hmtl20kgc",
+    "name": "Aarav Sharma",
+    "email": "customer@shopsphere.com",
+    "password": "$2a$10$gmh4.Kbp/K8CjEyyNKz1BOl/s5fFNWPtjNxbDmhOh9nPzKo/CAdge",
+    "role": "customer",
+    "phone": "+91 98765 43210",
+    "avatar": "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=200&q=80",
+    "addresses": [
+      {
+        "fullName": "Aarav Sharma",
+        "phone": "+91 98765 43210",
+        "street": "Flat 402, Sunshine Heights, Indiranagar",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "pincode": "560038",
+        "type": "Home",
+        "isDefault": true
+      },
+      {
+        "fullName": "Aarav Sharma (Office)",
+        "phone": "+91 98765 43210",
+        "street": "Level 5, EcoWorld Technology Park, Outer Ring Road",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "pincode": "560103",
+        "type": "Work",
+        "isDefault": false
+      }
+    ],
+    "createdAt": "2026-09-03T04:57:53.292Z",
+    "updatedAt": "2026-09-03T04:57:53.292Z"
+  },
+  {
+    "_id": "doc_rldb4a6gqmtl20kgc",
+    "name": "Vogue Heritage Creations",
+    "email": "seller@shopsphere.com",
+    "password": "$2a$10$iZbmEsGefdGFPLLg3bxqKeb4mlDvot3XirhlU0waPHfCJgrfPmRI6",
+    "role": "seller",
+    "phone": "+91 98765 00002",
+    "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
+    "sellerProfile": {
+      "storeName": "Vogue Heritage India",
+      "gstin": "27AABCU9603R1ZM",
+      "description": "Premier handloom textiles, ethnic apparel, and bespoke designer accessories.",
+      "status": "approved",
+      "bankAccount": "91802004581290",
+      "ifsc": "HDFC0001234"
+    },
+    "addresses": [
+      {
+        "fullName": "Vogue Heritage Studio",
+        "phone": "+91 98765 00002",
+        "street": "12 Fashion Street, Shahpur Jat",
+        "city": "New Delhi",
+        "state": "Delhi",
+        "pincode": "110049",
+        "type": "Work",
+        "isDefault": true
+      }
+    ],
+    "createdAt": "2026-09-03T04:57:53.292Z",
+    "updatedAt": "2026-09-03T04:57:53.292Z"
+  },
+  {
+    "_id": "doc_e9svvntlkmtl20kgb",
+    "name": "ShopSphere Administrator",
+    "email": "admin@shopsphere.com",
+    "password": "$2a$10$RZXgeA7Zd6hRMgGDnDZiLOvN897UtQEO3/mvOi29p1mnDrOnEXqb.",
+    "role": "admin",
+    "phone": "+91 98765 00001",
+    "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
+    "addresses": [
+      {
+        "fullName": "ShopSphere HQ Operations",
+        "phone": "+91 98765 00001",
+        "street": "Tower 4, Mindspace Business Park",
+        "city": "Mumbai",
+        "state": "Maharashtra",
+        "pincode": "400051",
+        "type": "Work",
+        "isDefault": true
+      }
+    ],
+    "createdAt": "2026-09-03T04:57:53.291Z",
+    "updatedAt": "2026-09-03T04:57:53.291Z"
+  }
+]

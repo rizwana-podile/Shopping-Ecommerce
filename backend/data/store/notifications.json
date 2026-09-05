@@ -1,0 +1,228 @@
+[
+  {
+    "_id": "doc_cbwkmtumdmtogj0kl",
+    "userId": "doc_j9qvc2lnxmtogj0kl",
+    "title": "Welcome to ShopSphere! 🎉",
+    "message": "Your account has been created successfully. Enjoy exploring 100+ categories and exclusive deals!",
+    "type": "welcome",
+    "link": "/products",
+    "read": false,
+    "metadata": {},
+    "createdAt": "2026-09-05T14:07:27.141Z",
+    "updatedAt": "2026-09-05T14:07:27.141Z"
+  },
+  {
+    "_id": "doc_a3jyy0de5mtlclu3x",
+    "userId": "doc_upbqjn04hmtl20kgd",
+    "title": "Order Confirmed: ORD-154106 📦",
+    "message": "Your order for ₹9028 has been confirmed. Expected delivery: Within 4-5 Days.",
+    "type": "order_placed",
+    "link": "/orders/doc_ujy12s16umtlclu3q",
+    "read": false,
+    "metadata": {
+      "orderId": "doc_ujy12s16umtlclu3q",
+      "orderNumber": "ORD-154106"
+    },
+    "createdAt": "2026-09-03T09:54:21.741Z",
+    "updatedAt": "2026-09-03T09:54:21.741Z"
+  },
+  {
+    "_id": "doc_7snl20idfmtlck79w",
+    "userId": "doc_y259t4k8hmtl20kgc",
+    "title": "Order is Out for Delivery 🛵",
+    "message": "Delivery partner Vikram Singh (Courier Agent) is on the way with your package ORD-786671.",
+    "type": "order_out_for_delivery",
+    "link": "/orders/doc_59s1qxy1umtl20kii",
+    "read": false,
+    "metadata": {},
+    "createdAt": "2026-09-03T09:53:05.492Z",
+    "updatedAt": "2026-09-03T09:53:05.492Z"
+  },
+  {
+    "_id": "doc_3smmzvcnymtlcjz6b",
+    "userId": "doc_y259t4k8hmtl20kgc",
+    "title": "Order Delivered! 🎉 Enjoy your purchase",
+    "message": "Your order ORD-564905 has been delivered. Share your review on ShopSphere!",
+    "type": "order_delivered",
+    "link": "/orders/doc_vl7fh64elmtl3ly93",
+    "read": false,
+    "metadata": {},
+    "createdAt": "2026-09-03T09:52:54.995Z",
+    "updatedAt": "2026-09-03T09:52:54.995Z"
+  },
+  {
+    "_id": "doc_2f17pouhcmtlchmt4",
+    "userId": "doc_ldmpsga4zmtlc3gpt",
+    "title": "Order Update: ORD-929742 is Processing 🚚",
+    "message": "Your package status has been updated to \"Processing\". Courier: SphereLogistics Express",
+    "type": "system",
+    "link": "/orders/doc_1nywgw49lmtlc969b",
+    "read": false,
+    "metadata": {
+      "orderId": "doc_1nywgw49lmtlc969b",
+      "status": "Processing"
+    },
+    "createdAt": "2026-09-03T09:51:05.656Z",
+    "updatedAt": "2026-09-03T09:51:05.656Z"
+  },
+  {
+    "_id": "doc_d4f828rjemtlca2hb",
+    "userId": "doc_ldmpsga4zmtlc3gpt",
+    "title": "Order Update: ORD-929742 is Processing 🚚",
+    "message": "Your package status has been updated to \"Processing\". Courier: SphereLogistics Express",
+    "type": "system",
+    "link": "/orders/doc_1nywgw49lmtlc969b",
+    "read": false,
+    "metadata": {
+      "orderId": "doc_1nywgw49lmtlc969b",
+      "status": "Processing"
+    },
+    "createdAt": "2026-09-03T09:45:12.719Z",
+    "updatedAt": "2026-09-03T09:45:12.719Z"
+  },
+  {
+    "_id": "doc_tl1yhk02nmtlc969k",
+    "userId": "doc_ldmpsga4zmtlc3gpt",
+    "title": "Order Confirmed: ORD-929742 📦",
+    "message": "Your order for ₹2098 has been confirmed. Expected delivery: Within 4-5 Days.",
+    "type": "order_placed",
+    "link": "/orders/doc_1nywgw49lmtlc969b",
+    "read": false,
+    "metadata": {
+      "orderId": "doc_1nywgw49lmtlc969b",
+      "orderNumber": "ORD-929742"
+    },
+    "createdAt": "2026-09-03T09:44:30.968Z",
+    "updatedAt": "2026-09-03T09:44:30.968Z"
+  },
+  {
+    "_id": "doc_p7x2qpen8mtlc3gpu",
+    "userId": "doc_ldmpsga4zmtlc3gpt",
+    "title": "Welcome to ShopSphere! 🎉",
+    "message": "Your account has been created successfully. Enjoy exploring 100+ categories and exclusive deals!",
+    "type": "welcome",
+    "link": "/products",
+    "read": false,
+    "metadata": {},
+    "createdAt": "2026-09-03T09:40:04.578Z",
+    "updatedAt": "2026-09-03T09:40:04.578Z"
+  },
+  {
+    "_id": "doc_mkdvqc1qjmtlc08m7",
+    "userId": "doc_4tqodt1bvmtlc08m5",
+    "title": "Welcome to ShopSphere! 🎉",
+    "message": "Your account has been created successfully. Enjoy exploring 100+ categories and exclusive deals!",
+    "type": "welcome",
+    "link": "/products",
+    "read": false,
+    "metadata": {},
+    "createdAt": "2026-09-03T09:37:34.111Z",
+    "updatedAt": "2026-09-03T09:37:34.111Z"
+  },
+  {
+    "_id": "doc_pgdx9ggyqmtl7e9kk",
+    "userId": "doc_upbqjn04hmtl20kgd",
+    "title": "Order Confirmed: ORD-768756 📦",
+    "message": "Your order for ₹7348 has been confirmed. Expected delivery: Within 4-5 Days.",
+    "type": "order_placed",
+    "link": "/orders/doc_7gd7fs84lmtl7e9kd",
+    "read": false,
+    "metadata": {
+      "orderId": "doc_7gd7fs84lmtl7e9kd",
+      "orderNumber": "ORD-768756"
+    },
+    "createdAt": "2026-09-03T07:28:30.452Z",
+    "updatedAt": "2026-09-03T07:28:30.452Z"
+  },
+  {
+    "_id": "doc_mfg9fw39jmtl5gsow",
+    "userId": "doc_e9svvntlkmtl20kgb",
+    "title": "Order Confirmed: ORD-681273 📦",
+    "message": "Your order for ₹3988 has been confirmed. Expected delivery: Within 4-5 Days.",
+    "type": "order_placed",
+    "link": "/orders/doc_kzn0pjux0mtl5gsos",
+    "read": false,
+    "metadata": {
+      "orderId": "doc_kzn0pjux0mtl5gsos",
+      "orderNumber": "ORD-681273"
+    },
+    "createdAt": "2026-09-03T06:34:29.312Z",
+    "updatedAt": "2026-09-03T06:34:29.312Z"
+  },
+  {
+    "_id": "doc_to1dwkjblmtl53l77",
+    "userId": "doc_hvouigbf5mtl53l76",
+    "title": "Welcome to ShopSphere! 🎉",
+    "message": "Your account has been created successfully. Enjoy exploring 100+ categories and exclusive deals!",
+    "type": "welcome",
+    "link": "/products",
+    "read": false,
+    "metadata": {},
+    "createdAt": "2026-09-03T06:24:13.075Z",
+    "updatedAt": "2026-09-03T06:24:13.075Z"
+  },
+  {
+    "_id": "doc_5f2kd9s1wmtl3lyjn",
+    "userId": "doc_y259t4k8hmtl20kgc",
+    "title": "Order Delivered! 🎉 Enjoy your purchase",
+    "message": "Your order ORD-564905 has been delivered. Share your review on ShopSphere!",
+    "type": "order_delivered",
+    "link": "/orders/doc_vl7fh64elmtl3ly93",
+    "read": false,
+    "metadata": {},
+    "createdAt": "2026-09-03T05:42:30.947Z",
+    "updatedAt": "2026-09-03T05:42:30.947Z"
+  },
+  {
+    "_id": "doc_94el481rrmtl3lyeo",
+    "userId": "doc_y259t4k8hmtl20kgc",
+    "title": "Order Update: ORD-564905 is Shipped 🚚",
+    "message": "Your package status has been updated to \"Shipped\". Courier: BlueDart Express",
+    "type": "order_shipped",
+    "link": "/orders/doc_vl7fh64elmtl3ly93",
+    "read": false,
+    "metadata": {
+      "orderId": "doc_vl7fh64elmtl3ly93",
+      "status": "Shipped"
+    },
+    "createdAt": "2026-09-03T05:42:30.768Z",
+    "updatedAt": "2026-09-03T05:42:30.768Z"
+  },
+  {
+    "_id": "doc_gireriujvmtl3ly96",
+    "userId": "doc_y259t4k8hmtl20kgc",
+    "title": "Order Confirmed: ORD-564905 📦",
+    "message": "Your order for ₹944 has been confirmed. Expected delivery: Within 4-5 Days.",
+    "type": "order_placed",
+    "link": "/orders/doc_vl7fh64elmtl3ly93",
+    "read": false,
+    "metadata": {
+      "orderId": "doc_vl7fh64elmtl3ly93",
+      "orderNumber": "ORD-564905"
+    },
+    "createdAt": "2026-09-03T05:42:30.570Z",
+    "updatedAt": "2026-09-03T05:42:30.570Z"
+  },
+  {
+    "_id": "doc_5h0prky15mtl20kik",
+    "userId": "doc_y259t4k8hmtl20kgc",
+    "title": "Package Shipped! 🚚",
+    "message": "Your order has been dispatched via SphereLogistics Express. Track your shipment in real-time.",
+    "type": "order_shipped",
+    "link": "/orders",
+    "read": false,
+    "createdAt": "2026-09-03T04:57:53.372Z",
+    "updatedAt": "2026-09-03T04:57:53.372Z"
+  },
+  {
+    "_id": "doc_bkqab45dumtl20kij",
+    "userId": "doc_y259t4k8hmtl20kgc",
+    "title": "Welcome to ShopSphere! 🛍️",
+    "message": "Get Flat 10% OFF on your first purchase with coupon code WELCOME10.",
+    "type": "welcome",
+    "link": "/products",
+    "read": false,
+    "createdAt": "2026-09-03T04:57:53.371Z",
+    "updatedAt": "2026-09-03T04:57:53.371Z"
+  }
+]
