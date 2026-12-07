@@ -25,10 +25,10 @@ const supportRoutes = require('./routes/supportRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Connect to Database & auto-seed if required
-connectDB().then(() => {
-  seedData();
-});
+async function initDatabaseAndSeed() {
+  await connectDB();
+  await seedData();
+}
 
 // Middleware
 app.use(cors({
@@ -77,16 +77,39 @@ app.use('/api/support', supportRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {
-  console.error('[ServerError]', err.stack);
-  res.status(err.status || 500).json({
-    success: false,
-    message: err.message || 'Internal Server Error'
-  });
+  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    return res.status(400).json({ success: false, message: 'Invalid JSON payload in request body' });
+  }
+  const status = err.status || err.statusCode || 500;
+  if (process.env.NODE_ENV !== 'test') {
+    console.error('[ServerError]', err.message);
+  }
+  const message = status >= 500 && process.env.NODE_ENV === 'production'
+    ? 'Internal Server Error'
+    : (err.message || 'Internal Server Error');
+  return res.status(status).json({ success: false, message });
 });
 
-app.listen(PORT, () => {
-  console.log(`====================================================`);
-  console.log(`🚀 ShopSphere REST API Server running on port ${PORT}`);
-  console.log(`📡 Health check: http://localhost:${PORT}/api/health`);
-  console.log(`====================================================`);
-});
+async function startServer() {
+  await initDatabaseAndSeed();
+  const server = app.listen(PORT, () => {
+    console.log(`====================================================`);
+    console.log(`🚀 ShopSphere REST API Server running on port ${PORT}`);
+    console.log(`📡 Health check: http://localhost:${PORT}/api/health`);
+    console.log(`====================================================`);
+  });
+
+  const shutdown = (signal) => {
+    console.log(`${signal} received. Closing ShopSphere server...`);
+    server.close(() => process.exit(0));
+  };
+  process.once('SIGINT', () => shutdown('SIGINT'));
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
+  return server;
+}
+
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = { app, startServer };
