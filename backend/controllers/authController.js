@@ -129,11 +129,29 @@ const getMe = async (req, res) => {
 const updateProfile = async (req, res) => {
   try {
     const { name, phone, avatar } = req.body;
+    const updates = {};
+
+    if (name !== undefined) {
+      if (typeof name !== 'string' || !name.trim()) {
+        return res.status(400).json({ success: false, message: 'Name cannot be empty' });
+      }
+      updates.name = name.trim();
+    }
+    if (phone !== undefined) updates.phone = String(phone).trim();
+    if (avatar !== undefined) updates.avatar = String(avatar).trim();
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ success: false, message: 'No profile fields provided to update' });
+    }
+
     const updated = await User.findByIdAndUpdate(
       req.user._id || req.user.id,
-      { name, phone, avatar },
+      updates,
       { new: true }
     );
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
     const userSafe = { ...updated };
     delete userSafe.password;
     res.json({ success: true, message: 'Profile updated successfully', user: userSafe });
@@ -147,9 +165,23 @@ const updateProfile = async (req, res) => {
 const addAddress = async (req, res) => {
   try {
     const user = await User.findById(req.user._id || req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    const { fullName, pincode } = req.body;
+    if (!fullName || !String(fullName).trim()) {
+      return res.status(400).json({ success: false, message: 'Full name is required for address' });
+    }
+    if (!pincode || !/^\d{6}$/.test(String(pincode).trim())) {
+      return res.status(400).json({ success: false, message: 'Please provide a valid 6-digit PIN code' });
+    }
+
     const newAddress = {
-      _id: 'addr_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
       ...req.body,
+      _id: 'addr_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
+      fullName: String(fullName).trim(),
+      pincode: String(pincode).trim(),
       isDefault: user.addresses && user.addresses.length === 0 ? true : Boolean(req.body.isDefault)
     };
 
@@ -176,17 +208,24 @@ const addAddress = async (req, res) => {
 const updateAddress = async (req, res) => {
   try {
     const user = await User.findById(req.user._id || req.user.id);
-    let addresses = user.addresses || [];
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    let addresses = [...(user.addresses || [])];
     const index = addresses.findIndex(a => a._id === req.params.id);
     if (index === -1) {
       return res.status(404).json({ success: false, message: 'Address not found' });
+    }
+
+    if (req.body.pincode !== undefined && !/^\d{6}$/.test(String(req.body.pincode).trim())) {
+      return res.status(400).json({ success: false, message: 'Please provide a valid 6-digit PIN code' });
     }
 
     if (req.body.isDefault) {
       addresses = addresses.map(a => ({ ...a, isDefault: false }));
     }
 
-    addresses[index] = { ...addresses[index], ...req.body };
+    addresses[index] = { ...addresses[index], ...req.body, _id: addresses[index]._id };
     const updated = await User.findByIdAndUpdate(
       req.user._id || req.user.id,
       { addresses },
@@ -204,7 +243,14 @@ const updateAddress = async (req, res) => {
 const deleteAddress = async (req, res) => {
   try {
     const user = await User.findById(req.user._id || req.user.id);
-    const addresses = (user.addresses || []).filter(a => a._id !== req.params.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    const existing = user.addresses || [];
+    if (!existing.some(a => a._id === req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Address not found' });
+    }
+    const addresses = existing.filter(a => a._id !== req.params.id);
     const updated = await User.findByIdAndUpdate(
       req.user._id || req.user.id,
       { addresses },
@@ -221,7 +267,14 @@ const deleteAddress = async (req, res) => {
 const setDefaultAddress = async (req, res) => {
   try {
     const user = await User.findById(req.user._id || req.user.id);
-    const addresses = (user.addresses || []).map(a => ({
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+    const existing = user.addresses || [];
+    if (!existing.some(a => a._id === req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Address not found' });
+    }
+    const addresses = existing.map(a => ({
       ...a,
       isDefault: a._id === req.params.id
     }));
