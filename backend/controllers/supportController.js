@@ -35,14 +35,21 @@ const getFAQs = async (req, res) => {
   res.json({ success: true, faqs: FAQ_LIST });
 };
 
+const ALLOWED_PRIORITIES = ['Low', 'Medium', 'High', 'Urgent'];
+const ALLOWED_STATUSES = ['Open', 'In Progress', 'Waiting for Customer', 'Resolved', 'Closed'];
+
 // @desc   Create support ticket
 // @route  POST /api/support/tickets
 const createTicket = async (req, res) => {
   try {
     const { subject, category, priority = 'Medium', orderId = '', message } = req.body;
 
-    if (!subject || !message) {
-      return res.status(400).json({ success: false, message: 'Please provide subject and message' });
+    if (!subject || !String(subject).trim() || !message || !String(message).trim()) {
+      return res.status(400).json({ success: false, message: 'Please provide non-empty subject and message' });
+    }
+
+    if (priority && !ALLOWED_PRIORITIES.includes(priority)) {
+      return res.status(400).json({ success: false, message: 'Invalid ticket priority' });
     }
 
     const ticketNumber = 'TCK-' + Math.floor(100000 + Math.random() * 900000);
@@ -52,7 +59,7 @@ const createTicket = async (req, res) => {
       customerName: req.user.name,
       customerEmail: req.user.email,
       orderId,
-      subject,
+      subject: String(subject).trim(),
       category,
       priority,
       status: 'Open',
@@ -60,7 +67,7 @@ const createTicket = async (req, res) => {
         senderId: req.user._id || req.user.id,
         senderName: req.user.name,
         senderRole: 'customer',
-        message,
+        message: String(message).trim(),
         sentAt: new Date()
       }]
     });
@@ -105,36 +112,50 @@ const getAllTickets = async (req, res) => {
 const replyToTicket = async (req, res) => {
   try {
     const { message, status } = req.body;
+    if (!message || !String(message).trim()) {
+      return res.status(400).json({ success: false, message: 'Reply message cannot be empty' });
+    }
+
     const ticket = await SupportTicket.findById(req.params.id);
 
     if (!ticket) {
       return res.status(404).json({ success: false, message: 'Ticket not found' });
     }
 
-    const isCustomer = req.user.role === 'customer';
-    const messages = ticket.messages || [];
+    const requesterId = req.user._id || req.user.id;
+    const isAdmin = req.user.role === 'admin';
+    if (!isAdmin && ticket.userId !== requesterId) {
+      return res.status(403).json({ success: false, message: 'Not authorized to reply to this ticket' });
+    }
+
+    if (isAdmin && status && !ALLOWED_STATUSES.includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid ticket status' });
+    }
+
+    const trimmedMessage = String(message).trim();
+    const messages = [...(ticket.messages || [])];
 
     messages.push({
-      senderId: req.user._id || req.user.id,
+      senderId: requesterId,
       senderName: req.user.name,
-      senderRole: isCustomer ? 'customer' : 'admin',
-      message,
+      senderRole: isAdmin ? 'admin' : 'customer',
+      message: trimmedMessage,
       sentAt: new Date()
     });
 
     const updatePayload = {
       messages,
-      status: status || (isCustomer ? 'Open' : 'Waiting for Customer')
+      status: isAdmin ? (status || 'Waiting for Customer') : 'Open'
     };
 
     const updated = await SupportTicket.findByIdAndUpdate(ticket._id || ticket.id, updatePayload, { new: true });
 
     // If Admin replied, notify the customer
-    if (!isCustomer) {
+    if (isAdmin) {
       await createNotification({
         userId: ticket.userId,
         title: `Reply on Ticket #${ticket.ticketNumber} 💬`,
-        message: `Support Agent ${req.user.name}: "${message.substring(0, 80)}..."`,
+        message: `Support Agent ${req.user.name}: "${trimmedMessage.slice(0, 80)}${trimmedMessage.length > 80 ? '...' : ''}"`,
         type: 'support_reply',
         link: '/profile?tab=support'
       });
