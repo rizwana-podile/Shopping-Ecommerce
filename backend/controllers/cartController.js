@@ -104,6 +104,15 @@ const addToCart = async (req, res) => {
     const userId = req.user._id || req.user.id;
     const { productId, quantity = 1, size = '', color = '' } = req.body;
 
+    if (!productId) {
+      return res.status(400).json({ success: false, message: 'Product ID is required' });
+    }
+
+    const targetQty = Number(quantity);
+    if (!Number.isInteger(targetQty) || targetQty < 1) {
+      return res.status(400).json({ success: false, message: 'Quantity must be a positive integer' });
+    }
+
     const product = await Product.findById(productId);
     if (!product) {
       return res.status(404).json({ success: false, message: 'Product not found' });
@@ -123,7 +132,6 @@ const addToCart = async (req, res) => {
       item => item.productId === productId && item.size === size && item.color === color
     );
 
-    const targetQty = Number(quantity);
     if (existingIndex > -1) {
       const newQty = items[existingIndex].quantity + targetQty;
       if (newQty > product.stock) {
@@ -178,7 +186,16 @@ const addToCart = async (req, res) => {
 const updateQuantity = async (req, res) => {
   try {
     const userId = req.user._id || req.user.id;
-    const { productId, size, color, quantity } = req.body;
+    const { productId, size = '', color = '', quantity } = req.body;
+
+    if (!productId) {
+      return res.status(400).json({ success: false, message: 'Product ID is required' });
+    }
+
+    const qty = Number(quantity);
+    if (!Number.isInteger(qty) || qty < 0) {
+      return res.status(400).json({ success: false, message: 'Quantity must be a non-negative integer' });
+    }
 
     let cart = await Cart.findOne({ userId });
     if (!cart) {
@@ -195,8 +212,7 @@ const updateQuantity = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Item not found in cart' });
     }
 
-    const qty = Number(quantity);
-    if (qty <= 0) {
+    if (qty === 0) {
       items.splice(index, 1);
     } else {
       if (product && qty > product.stock) {
@@ -291,6 +307,10 @@ const applyCoupon = async (req, res) => {
 
     if (!coupon) {
       return res.status(400).json({ success: false, message: 'Invalid or expired coupon code' });
+    }
+
+    if (coupon.expiryDate && new Date(coupon.expiryDate) <= new Date()) {
+      return res.status(400).json({ success: false, message: 'This coupon has expired' });
     }
 
     let cart = await Cart.findOne({ userId });
