@@ -17,14 +17,14 @@ If you prefer starting services via terminal:
 
 ### Terminal 1: Backend
 ```cmd
-cd C:\Users\user\Desktop\ShoopingEcommerce\backend
+cd backend
 node server.js
 ```
 *Runs on: `http://localhost:5001`*
 
 ### Terminal 2: Frontend
 ```cmd
-cd C:\Users\user\Desktop\ShoopingEcommerce\frontend
+cd frontend
 npm run dev
 ```
 *Runs on: `http://localhost:5174`*
@@ -61,3 +61,17 @@ Use the **1-Click Demo Switcher** bar at the top of the webpage, or log in with 
 - `FASHION15`: 15% off on fashion & jewellery (Min ₹999)
 - `SAVE20`: 20% off on festive orders (Min ₹1,999)
 - `FREESHIP`: Free express shipping waiver
+
+---
+
+## 🐳 Docker & Testing
+
+```bash
+JWT_SECRET=your_secure_secret docker compose up -d --build
+```
+
+Run backend unit tests:
+```bash
+cd backend
+node --test tests/unit/*.test.js
+```
