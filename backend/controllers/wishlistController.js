@@ -29,6 +29,10 @@ const addToWishlist = async (req, res) => {
     const userId = req.user._id || req.user.id;
     const { productId } = req.body;
 
+    if (!productId) {
+      return res.status(400).json({ success: false, message: 'Product ID is required' });
+    }
+
     const product = await Product.findById(productId);
     if (!product) {
       return res.status(404).json({ success: false, message: 'Product not found' });
@@ -99,6 +103,10 @@ const moveToCart = async (req, res) => {
     const userId = req.user._id || req.user.id;
     const { productId, size = '', color = '' } = req.body;
 
+    if (!productId) {
+      return res.status(400).json({ success: false, message: 'Product ID is required' });
+    }
+
     const product = await Product.findById(productId);
     if (!product) {
       return res.status(404).json({ success: false, message: 'Product not found' });
@@ -108,27 +116,42 @@ const moveToCart = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Item is currently out of stock' });
     }
 
+    const targetSize = size || (Array.isArray(product.sizes) && product.sizes[0]) || 'Standard';
+    const targetColor = color || (Array.isArray(product.colors) && product.colors[0]) || 'Default';
+    const primaryImage = (Array.isArray(product.images) && product.images[0]) || '';
+
     // Add to cart
     let cart = await Cart.findOne({ userId });
     if (!cart) {
       cart = await Cart.create({ userId, items: [], couponCode: '' });
     }
 
-    let cartItems = cart.items || [];
-    const itemIndex = cartItems.findIndex(i => i.productId === productId);
+    let cartItems = [...(cart.items || [])];
+    const itemIndex = cartItems.findIndex(
+      i => i.productId === productId && i.size === targetSize && i.color === targetColor
+    );
     if (itemIndex > -1) {
-      cartItems[itemIndex].quantity += 1;
+      if (cartItems[itemIndex].quantity + 1 > product.stock) {
+        return res.status(400).json({
+          success: false,
+          message: `Cannot add more. Only ${product.stock} items left in stock.`
+        });
+      }
+      cartItems[itemIndex] = {
+        ...cartItems[itemIndex],
+        quantity: cartItems[itemIndex].quantity + 1
+      };
     } else {
       cartItems.push({
         productId,
         title: product.title,
-        image: product.images[0] || '',
+        image: primaryImage,
         price: product.price,
         mrp: product.mrp,
         discount: product.discount,
         quantity: 1,
-        size: size || (product.sizes[0] || 'Standard'),
-        color: color || (product.colors[0] || 'Default'),
+        size: targetSize,
+        color: targetColor,
         stock: product.stock,
         sellerId: product.sellerId
       });
