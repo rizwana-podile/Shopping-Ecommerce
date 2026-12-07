@@ -1,22 +1,25 @@
 // Mock safe payment processor for ShopSphere demo & development
 
+const SUPPORTED_PAYMENT_METHODS = ['UPI', 'CARD', 'NETBANKING', 'WALLET', 'COD'];
+
 // @desc   Validate Cash on Delivery availability for Pincode
 // @route  POST /api/payments/cod-check
 const checkCodAvailability = async (req, res) => {
   try {
     const { pincode } = req.body;
-    if (!pincode || String(pincode).length !== 6) {
-      return res.status(400).json({ success: false, message: 'Please provide a valid 6-digit PIN code' });
+    const normalizedPincode = String(pincode || '').trim();
+    if (!/^\d{6}$/.test(normalizedPincode)) {
+      return res.status(400).json({ success: false, message: 'Please provide a valid 6-digit numeric PIN code' });
     }
 
     // Almost all pincodes supported, small demo blacklist for demonstration
     const restrictedPincodes = ['000000', '999999', '111111'];
-    const isAvailable = !restrictedPincodes.includes(String(pincode));
+    const isAvailable = !restrictedPincodes.includes(normalizedPincode);
 
     res.json({
       success: true,
       available: isAvailable,
-      pincode,
+      pincode: normalizedPincode,
       estimatedDays: isAvailable ? '3-4 Business Days' : 'Not Serviceable',
       codCharges: 0,
       message: isAvailable 
@@ -33,8 +36,12 @@ const checkCodAvailability = async (req, res) => {
 const createUpiIntent = async (req, res) => {
   try {
     const { amount, orderRef = 'SPH_' + Date.now() } = req.body;
+    const numericAmount = Number(amount);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      return res.status(400).json({ success: false, message: 'Please provide a valid positive payment amount' });
+    }
 
-    const upiString = `upi://pay?pa=shopsphere.pay@icici&pn=ShopSphere%20Marketplace&am=${amount}&cu=INR&tn=Order%20Payment%20${orderRef}`;
+    const upiString = `upi://pay?pa=shopsphere.pay@icici&pn=ShopSphere%20Marketplace&am=${numericAmount}&cu=INR&tn=Order%20Payment%20${orderRef}`;
     
     // Standard high-reliability QR code image generation via quickchart API or data SVG
     const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(upiString)}`;
@@ -42,7 +49,7 @@ const createUpiIntent = async (req, res) => {
     res.json({
       success: true,
       orderRef,
-      amount,
+      amount: numericAmount,
       upiString,
       qrImageUrl,
       payeeVpa: 'shopsphere.pay@icici',
@@ -67,6 +74,21 @@ const verifyPayment = async (req, res) => {
       simulateFailure = false
     } = req.body;
 
+    if (!method || typeof method !== 'string' || !SUPPORTED_PAYMENT_METHODS.includes(method.trim().toUpperCase())) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid payment method (UPI, Card, NetBanking, Wallet, or COD)'
+      });
+    }
+
+    const numericAmount = Number(amount);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid positive payment amount'
+      });
+    }
+
     if (simulateFailure) {
       return res.status(400).json({
         success: false,
@@ -75,13 +97,14 @@ const verifyPayment = async (req, res) => {
       });
     }
 
-    const txnId = 'TXN_' + method.toUpperCase() + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    const methodUpper = method.trim().toUpperCase();
+    const txnId = 'TXN_' + methodUpper + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
 
     res.json({
       success: true,
       paymentStatus: 'Paid',
       transactionId: txnId,
-      amount,
+      amount: numericAmount,
       method,
       paidAt: new Date(),
       message: 'Payment processed and verified successfully!'
