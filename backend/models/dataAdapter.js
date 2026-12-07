@@ -24,7 +24,13 @@ function createModel(collectionName, mongooseModel) {
             if (val.$gt !== undefined && item[key] <= val.$gt) return false;
             if (val.$lt !== undefined && item[key] >= val.$lt) return false;
             if (val.$regex !== undefined) {
-              const regex = new RegExp(val.$regex, val.$options || 'i');
+              let regex;
+              try {
+                regex = new RegExp(String(val.$regex), val.$options || 'i');
+              } catch (_) {
+                const escaped = String(val.$regex).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                regex = new RegExp(escaped, val.$options || 'i');
+              }
               if (!regex.test(item[key] || '')) return false;
             }
           } else if (item[key] !== val) {
