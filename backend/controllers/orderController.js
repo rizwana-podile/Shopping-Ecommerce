@@ -3,6 +3,7 @@ const Product = require('../models/Product');
 const Cart = require('../models/Cart');
 const User = require('../models/User');
 const { createNotification } = require('../services/notificationService');
+const { validateOrderItems } = require('../utils/pricingCalculator');
 
 // @desc   Create / Place an order
 // @route  POST /api/orders
@@ -18,8 +19,9 @@ const createOrder = async (req, res) => {
       paymentDetails = {}
     } = req.body;
 
-    if (!items || items.length === 0) {
-      return res.status(400).json({ success: false, message: 'No items in order' });
+    const itemCheck = validateOrderItems(items);
+    if (!itemCheck.valid) {
+      return res.status(400).json({ success: false, message: itemCheck.message });
     }
 
     if (!shippingAddress || !shippingAddress.fullName || !shippingAddress.pincode) {
