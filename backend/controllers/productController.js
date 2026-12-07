@@ -61,21 +61,25 @@ const getProducts = async (req, res) => {
     }
 
     // 5. Price filter
-    if (minPrice) {
-      allItems = allItems.filter(p => p.price >= Number(minPrice));
+    if (minPrice !== undefined && minPrice !== '' && Number.isFinite(Number(minPrice))) {
+      const minP = Number(minPrice);
+      allItems = allItems.filter(p => p.price >= minP);
     }
-    if (maxPrice) {
-      allItems = allItems.filter(p => p.price <= Number(maxPrice));
+    if (maxPrice !== undefined && maxPrice !== '' && Number.isFinite(Number(maxPrice))) {
+      const maxP = Number(maxPrice);
+      allItems = allItems.filter(p => p.price <= maxP);
     }
 
     // 6. Rating filter
-    if (rating) {
-      allItems = allItems.filter(p => p.rating >= Number(rating));
+    if (rating !== undefined && rating !== '' && Number.isFinite(Number(rating))) {
+      const minRating = Number(rating);
+      allItems = allItems.filter(p => p.rating >= minRating);
     }
 
     // 7. Discount filter
-    if (discount) {
-      allItems = allItems.filter(p => (p.discount || 0) >= Number(discount));
+    if (discount !== undefined && discount !== '' && Number.isFinite(Number(discount))) {
+      const minDiscount = Number(discount);
+      allItems = allItems.filter(p => (p.discount || 0) >= minDiscount);
     }
 
     // 8. Size filter
@@ -130,8 +134,8 @@ const getProducts = async (req, res) => {
 
     // Pagination
     const total = allItems.length;
-    const pageNum = parseInt(page, 10) || 1;
-    const limitNum = parseInt(limit, 10) || 16;
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 16));
     const startIndex = (pageNum - 1) * limitNum;
     const paginatedProducts = allItems.slice(startIndex, startIndex + limitNum);
 
@@ -264,6 +268,14 @@ const getHomeCollections = async (req, res) => {
 const addReview = async (req, res) => {
   try {
     const { rating, comment, title = '', images = [] } = req.body;
+    const ratingNum = Number(rating);
+    if (!Number.isFinite(ratingNum) || ratingNum < 1 || ratingNum > 5) {
+      return res.status(400).json({ success: false, message: 'Rating must be a number between 1 and 5' });
+    }
+    if (!comment || !String(comment).trim()) {
+      return res.status(400).json({ success: false, message: 'Review comment cannot be empty' });
+    }
+
     const product = await Product.findById(req.params.id);
     if (!product) {
       return res.status(404).json({ success: false, message: 'Product not found' });
@@ -273,9 +285,9 @@ const addReview = async (req, res) => {
       productId: product._id || product.id,
       userId: req.user._id || req.user.id,
       userName: req.user.name,
-      rating: Number(rating),
-      title,
-      comment,
+      rating: ratingNum,
+      title: String(title).trim(),
+      comment: String(comment).trim(),
       images,
       verifiedPurchase: true
     });
