@@ -12,7 +12,15 @@ const generateToken = (id) => {
 // @route  POST /api/auth/register
 const register = async (req, res) => {
   try {
-    const { name, email, password, role = 'customer', phone = '' } = req.body;
+    const { name, email, password, role: requestedRole = 'customer', phone = '' } = req.body;
+    const SELF_REGISTER_ROLES = ['customer', 'seller'];
+    if (!SELF_REGISTER_ROLES.includes(requestedRole)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Self-registration is restricted to customer or seller accounts.'
+      });
+    }
+    const role = requestedRole;
 
     if (!name || !email || !password) {
       return res.status(400).json({ success: false, message: 'Please provide all required fields' });
