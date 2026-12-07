@@ -35,15 +35,39 @@ const getAssignedDeliveries = async (req, res) => {
   }
 };
 
+const ALLOWED_DELIVERY_STATUSES = ['Packed', 'Shipped', 'Out for Delivery', 'Delivered', 'Delivery Failed'];
+
 // @desc   Update delivery milestone
 // @route  PUT /api/delivery/orders/:id/status
 const updateDeliveryMilestone = async (req, res) => {
   try {
     const { status, note, failureReason, otp } = req.body;
+
+    if (!ALLOWED_DELIVERY_STATUSES.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid delivery status. Allowed values: Packed, Shipped, Out for Delivery, Delivered, Delivery Failed.'
+      });
+    }
+
+    if (status === 'Delivery Failed' && (!failureReason || !String(failureReason).trim())) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a failure reason when marking delivery as failed.'
+      });
+    }
+
     const order = await Order.findById(req.params.id);
 
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    if (['Cancelled', 'Delivered'].includes(order.orderStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot update delivery milestone for an order that is already ${order.orderStatus.toLowerCase()}.`
+      });
     }
 
     // If marking as delivered with mock OTP verification
@@ -54,14 +78,16 @@ const updateDeliveryMilestone = async (req, res) => {
       });
     }
 
-    const updatedTimeline = order.timeline || [];
+    const updatedTimeline = [...(order.timeline || [])];
     updatedTimeline.push({
       status,
       timestamp: new Date(),
       title: status === 'Delivered' ? 'Delivered to Customer' : `Courier Milestone: ${status}`,
       description: status === 'Delivered' 
         ? 'Package successfully handed over to customer and OTP verified.' 
-        : (note || `Delivery progress updated by courier ${req.user.name}.`),
+        : (status === 'Delivery Failed'
+          ? `Delivery failed: ${String(failureReason).trim()}`
+          : (note || `Delivery progress updated by courier ${req.user.name}.`)),
       updatedBy: `Courier: ${req.user.name}`
     });
 
@@ -75,13 +101,18 @@ const updateDeliveryMilestone = async (req, res) => {
     if (status === 'Delivered') {
       updatePayload.paymentStatus = 'Paid';
       updatePayload.trackingInfo = {
-        ...order.trackingInfo,
+        ...(order.trackingInfo || {}),
         liveLocation: 'Delivered at destination address'
       };
     } else if (status === 'Out for Delivery') {
       updatePayload.trackingInfo = {
-        ...order.trackingInfo,
+        ...(order.trackingInfo || {}),
         liveLocation: 'Out for Delivery: Courier on bike with shipment'
+      };
+    } else if (status === 'Delivery Failed') {
+      updatePayload.trackingInfo = {
+        ...(order.trackingInfo || {}),
+        liveLocation: `Delivery Attempt Failed: ${String(failureReason).trim()}`
       };
     }
 
