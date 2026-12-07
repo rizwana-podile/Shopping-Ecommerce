@@ -6,9 +6,15 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "seed": "node data/seeder.js"
+    "seed": "node data/seeder.js",
+    "test": "node --test tests/unit/*.test.js"
   },
-  "keywords": ["ecommerce", "shopsphere", "express", "fullstack"],
+  "keywords": [
+    "ecommerce",
+    "shopsphere",
+    "express",
+    "fullstack"
+  ],
   "author": "ShopSphere Team",
   "license": "ISC",
   "dependencies": {
