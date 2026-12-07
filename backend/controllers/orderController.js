@@ -250,10 +250,21 @@ const cancelOrder = async (req, res) => {
 const requestReturn = async (req, res) => {
   try {
     const { reason, comment } = req.body;
+    if (!reason || !String(reason).trim()) {
+      return res.status(400).json({ success: false, message: 'Please provide a return reason' });
+    }
+
     const order = await Order.findById(req.params.id);
 
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    const requesterId = req.user._id || req.user.id;
+    const isOwner = order.userId === requesterId;
+    const isAdmin = req.user.role === 'admin';
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ success: false, message: 'Not authorized to request a return for this order' });
     }
 
     if (order.orderStatus !== 'Delivered') {
@@ -268,7 +279,7 @@ const requestReturn = async (req, res) => {
       status: 'Return Requested',
       timestamp: new Date(),
       title: 'Return Request Submitted',
-      description: `Reason: ${reason}. Note: ${comment || 'No additional comment'}. Under review by seller.`,
+      description: `Reason: ${String(reason).trim()}. Note: ${comment || 'No additional comment'}. Under review by seller.`,
       updatedBy: req.user.name
     });
 
@@ -277,10 +288,10 @@ const requestReturn = async (req, res) => {
       {
         orderStatus: 'Return Requested',
         returnDetails: {
-          reason: `${reason} - ${comment || ''}`,
+          reason: `${String(reason).trim()} - ${comment || ''}`,
           requestedAt: new Date(),
           status: 'Requested',
-          refundAmount: order.pricing.total
+          refundAmount: order.pricing ? order.pricing.total : 0
         },
         timeline: updatedTimeline
       },
@@ -290,7 +301,7 @@ const requestReturn = async (req, res) => {
     await createNotification({
       userId: order.userId,
       title: `Return Requested for ${order.orderNumber} 🔄`,
-      message: `We have received your return request for Reason: ${reason}. Our team will review and approve within 24 hours.`,
+      message: `We have received your return request for Reason: ${String(reason).trim()}. Our team will review and approve within 24 hours.`,
       type: 'return_approved',
       link: `/orders/${order._id || order.id}`
     });
@@ -312,6 +323,13 @@ const getInvoice = async (req, res) => {
     const order = await Order.findById(req.params.id);
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    const requesterId = req.user._id || req.user.id;
+    const isOwner = order.userId === requesterId;
+    const isStaff = ['admin', 'seller', 'delivery'].includes(req.user.role);
+    if (!isOwner && !isStaff) {
+      return res.status(403).json({ success: false, message: 'Not authorized to access this invoice' });
     }
 
     const invoiceData = {
