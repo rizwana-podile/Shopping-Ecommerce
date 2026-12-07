@@ -187,11 +187,17 @@ const updateAdminProduct = async (req, res) => {
   }
 };
 
+const ALLOWED_APPROVAL_STATUSES = ['approved', 'rejected', 'pending'];
+const ALLOWED_SELLER_STATUSES = ['approved', 'rejected', 'suspended'];
+
 // @desc   Admin Delete Product
 // @route  DELETE /api/admin/products/:id
 const deleteAdminProduct = async (req, res) => {
   try {
-    await Product.findByIdAndDelete(req.params.id);
+    const deleted = await Product.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Product not found' });
+    }
     res.json({ success: true, message: 'Product deleted successfully' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -202,7 +208,10 @@ const deleteAdminProduct = async (req, res) => {
 // @route  PUT /api/admin/products/:id/approval
 const updateProductApproval = async (req, res) => {
   try {
-    const { status } = req.body; // 'approved' or 'rejected'
+    const { status } = req.body; // 'approved', 'rejected', or 'pending'
+    if (!ALLOWED_APPROVAL_STATUSES.includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid approval status' });
+    }
     const product = await Product.findByIdAndUpdate(
       req.params.id,
       { approvalStatus: status },
@@ -236,9 +245,18 @@ const updateProductApproval = async (req, res) => {
 const restockInventory = async (req, res) => {
   try {
     const { stock, reorderLevel } = req.body;
+    const stockNum = Number(stock);
+    if (!Number.isInteger(stockNum) || stockNum < 0) {
+      return res.status(400).json({ success: false, message: 'Stock must be a non-negative integer' });
+    }
+    const reorderNum = reorderLevel === undefined ? 5 : Number(reorderLevel);
+    if (!Number.isInteger(reorderNum) || reorderNum < 0) {
+      return res.status(400).json({ success: false, message: 'Reorder level must be a non-negative integer' });
+    }
+
     const updated = await Product.findByIdAndUpdate(
       req.params.id,
-      { stock: Number(stock), reorderLevel: Number(reorderLevel || 5) },
+      { stock: stockNum, reorderLevel: reorderNum },
       { new: true }
     );
 
@@ -371,6 +389,9 @@ const getAdminUsers = async (req, res) => {
 const updateSellerStatus = async (req, res) => {
   try {
     const { status } = req.body; // 'approved', 'rejected', 'suspended'
+    if (!ALLOWED_SELLER_STATUSES.includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid seller status' });
+    }
     const user = await User.findById(req.params.id);
     if (!user || user.role !== 'seller') {
       return res.status(404).json({ success: false, message: 'Seller not found' });

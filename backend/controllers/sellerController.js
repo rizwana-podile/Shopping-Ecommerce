@@ -76,14 +76,30 @@ const addSellerProduct = async (req, res) => {
     const sellerStoreName = (req.user.sellerProfile && req.user.sellerProfile.storeName) || req.user.name;
     const productData = req.body;
 
-    const discount = productData.mrp && productData.price 
-      ? Math.round(((productData.mrp - productData.price) / productData.mrp) * 100) 
+    if (!productData.title || !String(productData.title).trim()) {
+      return res.status(400).json({ success: false, message: 'Product title is required' });
+    }
+    const priceNum = Number(productData.price);
+    if (!Number.isFinite(priceNum) || priceNum <= 0) {
+      return res.status(400).json({ success: false, message: 'Product price must be a positive number' });
+    }
+    if (productData.stock !== undefined) {
+      const stockNum = Number(productData.stock);
+      if (!Number.isInteger(stockNum) || stockNum < 0) {
+        return res.status(400).json({ success: false, message: 'Stock must be a non-negative integer' });
+      }
+    }
+
+    const discount = productData.mrp && Number(productData.mrp) > 0
+      ? Math.max(0, Math.round(((Number(productData.mrp) - priceNum) / Number(productData.mrp)) * 100))
       : 0;
 
     const sku = `SPH-SEL-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const newProduct = await Product.create({
       ...productData,
+      title: String(productData.title).trim(),
+      price: priceNum,
       sku,
       discount,
       sellerId,
@@ -108,9 +124,26 @@ const updateSellerProduct = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Not authorized to edit this product' });
     }
 
-    const updates = req.body;
-    if (updates.mrp && updates.price) {
-      updates.discount = Math.round(((updates.mrp - updates.price) / updates.mrp) * 100);
+    const updates = { ...req.body };
+    if (updates.price !== undefined) {
+      const priceNum = Number(updates.price);
+      if (!Number.isFinite(priceNum) || priceNum <= 0) {
+        return res.status(400).json({ success: false, message: 'Product price must be a positive number' });
+      }
+      updates.price = priceNum;
+    }
+    if (updates.stock !== undefined) {
+      const stockNum = Number(updates.stock);
+      if (!Number.isInteger(stockNum) || stockNum < 0) {
+        return res.status(400).json({ success: false, message: 'Stock must be a non-negative integer' });
+      }
+      updates.stock = stockNum;
+    }
+
+    const effectiveMrp = updates.mrp !== undefined ? Number(updates.mrp) : Number(product.mrp);
+    const effectivePrice = updates.price !== undefined ? updates.price : Number(product.price);
+    if (effectiveMrp > 0 && effectivePrice > 0) {
+      updates.discount = Math.max(0, Math.round(((effectiveMrp - effectivePrice) / effectiveMrp) * 100));
     }
 
     const updated = await Product.findByIdAndUpdate(req.params.id, updates, { new: true });
