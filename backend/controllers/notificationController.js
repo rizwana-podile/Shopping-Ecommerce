@@ -25,6 +25,15 @@ const getNotifications = async (req, res) => {
 // @route  PUT /api/notifications/:id/read
 const markAsRead = async (req, res) => {
   try {
+    const userId = req.user._id || req.user.id;
+    const existing = await Notification.findById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Notification not found' });
+    }
+    if (existing.userId !== userId && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Not authorized to update this notification' });
+    }
+
     const updated = await Notification.findByIdAndUpdate(
       req.params.id,
       { read: true },
@@ -59,6 +68,15 @@ const markAllAsRead = async (req, res) => {
 // @route  DELETE /api/notifications/:id
 const deleteNotification = async (req, res) => {
   try {
+    const userId = req.user._id || req.user.id;
+    const existing = await Notification.findById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Notification not found' });
+    }
+    if (existing.userId !== userId && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Not authorized to delete this notification' });
+    }
+
     await Notification.findByIdAndDelete(req.params.id);
     res.json({ success: true, message: 'Notification deleted successfully' });
   } catch (err) {
