@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
+import { validateCartQuantity, parseJsonSafe } from '../utils/cartValidation';
 
 const CartContext = createContext();
 
@@ -44,9 +45,9 @@ export const CartProvider = ({ children }) => {
       const res = await fetch('/api/cart', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
-      const data = await res.json();
-      if (data.success && data.cart) {
-        setCart(data.cart);
+      const parsed = await parseJsonSafe(res);
+      if (res.ok && parsed.ok && parsed.data?.success && parsed.data?.cart) {
+        setCart(parsed.data.cart);
       }
     } catch (err) {
       console.error('Error fetching cart:', err);
@@ -65,6 +66,12 @@ export const CartProvider = ({ children }) => {
       return false;
     }
 
+    const qtyCheck = validateCartQuantity(quantity);
+    if (!qtyCheck.valid) {
+      addToast(qtyCheck.error, 'warning');
+      return false;
+    }
+
     try {
       const res = await fetch('/api/cart', {
         method: 'POST',
@@ -72,23 +79,30 @@ export const CartProvider = ({ children }) => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ productId, quantity, size, color })
+        body: JSON.stringify({ productId, quantity: qtyCheck.quantity, size, color })
       });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        addToast(data.message || 'Failed to add item', 'error');
+      const parsed = await parseJsonSafe(res);
+      const data = parsed.data;
+      if (!res.ok || !parsed.ok || !data?.success) {
+        addToast(data?.message || 'Failed to add item', 'error');
         return false;
       }
       setCart(data.cart);
-      addToast('Added to Cart! 🛒', 'success');
+      addToast('Added to Cart!', 'success');
       return true;
     } catch (err) {
-      addToast(err.message, 'error');
+      addToast(err.message || 'Failed to add item', 'error');
       return false;
     }
   };
 
   const updateQuantity = async (productId, size, color, quantity) => {
+    const qtyCheck = validateCartQuantity(quantity);
+    if (!qtyCheck.valid) {
+      addToast(qtyCheck.error, 'warning');
+      return false;
+    }
+
     try {
       const res = await fetch('/api/cart/item', {
         method: 'PUT',
@@ -96,16 +110,19 @@ export const CartProvider = ({ children }) => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ productId, size, color, quantity })
+        body: JSON.stringify({ productId, size, color, quantity: qtyCheck.quantity })
       });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        addToast(data.message || 'Failed to update quantity', 'error');
-        return;
+      const parsed = await parseJsonSafe(res);
+      const data = parsed.data;
+      if (!res.ok || !parsed.ok || !data?.success) {
+        addToast(data?.message || 'Failed to update quantity', 'error');
+        return false;
       }
       setCart(data.cart);
+      return true;
     } catch (err) {
-      addToast(err.message, 'error');
+      addToast(err.message || 'Failed to update quantity', 'error');
+      return false;
     }
   };
 
