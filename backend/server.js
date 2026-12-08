@@ -7,6 +7,7 @@ const path = require('path');
 dotenv.config();
 
 const { connectDB } = require('./config/db');
+const { securityHeaders, getAllowedOrigins } = require('./middleware/securityHeaders');
 const seedData = require('./data/seeder');
 
 // Import Route Handlers
@@ -31,12 +32,17 @@ async function initDatabaseAndSeed() {
 }
 
 // Middleware
+const allowedOrigins = getAllowedOrigins();
+app.use(securityHeaders);
 app.use(cors({
-  origin: '*',
+  origin: (origin, cb) => {
+    if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) return cb(null, true);
+    return cb(new Error(`Origin ${origin} blocked by CORS policy`));
+  },
   credentials: true
 }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(morgan('dev'));
 
 // Health Check
@@ -51,6 +57,9 @@ app.get('/api/health', (req, res) => {
 
 // Demo Credentials Route for quick access
 app.get('/api/demo-accounts', (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(403).json({ success: false, message: 'Demo credentials are disabled in production.' });
+  }
   res.json({
     success: true,
     accounts: [
