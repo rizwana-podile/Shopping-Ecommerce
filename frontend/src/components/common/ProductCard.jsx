@@ -34,28 +34,33 @@ const ProductCard = ({ product }) => {
 
   return (
     <div className="group relative bg-white rounded-lg border border-slate-200 overflow-hidden shadow-sm hover:shadow-card-hover transition-all duration-300 flex flex-col justify-between">
-      {/* Discount Badge */}
-      {product.discount > 0 && (
-        <div className="absolute top-2.5 left-2.5 z-10 bg-emerald-600 text-white text-[11px] font-bold px-2 py-0.5 rounded shadow-sm">
-          {product.discount}% OFF
-        </div>
-      )}
-
-      {/* Deal of the Day Tag */}
-      {product.isDealOfTheDay && (
-        <div className="absolute top-2.5 left-2.5 z-10 bg-amber-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded shadow-sm flex items-center space-x-1">
-          <Zap className="w-3 h-3 fill-white" />
-          <span>DEAL</span>
+      {/* Stacked Top-Left Promotional Badges (prevents overlap when both apply) */}
+      {(product.discount > 0 || product.isDealOfTheDay) && (
+        <div className="absolute top-2.5 left-2.5 z-10 flex flex-col items-start gap-1">
+          {product.isDealOfTheDay && (
+            <div className="bg-amber-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded shadow-sm flex items-center space-x-1">
+              <Zap className="w-3 h-3 fill-white" aria-hidden="true" />
+              <span>DEAL</span>
+            </div>
+          )}
+          {product.discount > 0 && (
+            <div className="bg-emerald-600 text-white text-[11px] font-bold px-2 py-0.5 rounded shadow-sm">
+              {product.discount}% OFF
+            </div>
+          )}
         </div>
       )}
 
       {/* Wishlist Button */}
       <button
+        type="button"
         onClick={handleWishlistClick}
-        aria-label="Toggle Wishlist"
-        className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm shadow-sm flex items-center justify-center text-slate-400 hover:text-rose-500 hover:scale-110 active:scale-95 transition-all"
+        aria-pressed={inWishlist}
+        aria-label={inWishlist ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
+        className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm shadow-sm flex items-center justify-center text-slate-400 hover:text-rose-500 hover:scale-110 active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-rose-400"
       >
         <Heart
+          aria-hidden="true"
           className={`w-4 h-4 transition-colors ${
             inWishlist ? 'fill-rose-500 text-rose-500' : 'text-slate-400 hover:text-rose-500'
           }`}
@@ -119,8 +124,10 @@ const ProductCard = ({ product }) => {
 
           {/* Action Button */}
           <button
+            type="button"
             onClick={handleQuickAdd}
             disabled={product.stock <= 0 || isAdding}
+            aria-label={product.stock <= 0 ? `${product.title} is out of stock` : `Add ${product.title} to cart`}
             className={`w-full py-2 px-3 rounded-md text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all duration-200 ${
               product.stock <= 0
                 ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
