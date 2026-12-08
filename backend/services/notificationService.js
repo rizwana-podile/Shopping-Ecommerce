@@ -1,23 +1,48 @@
 const Notification = require('../models/Notification');
 
-const createNotification = async ({
+const ALLOWED_TYPES = new Set(['system', 'order', 'promo', 'account', 'support', 'payment', 'delivery']);
+
+function normalizeNotificationPayload({
   userId,
   title,
   message,
   type = 'system',
   link = '',
   metadata = {}
-}) => {
+} = {}) {
+  const normalizedUserId = userId ? String(userId).trim() : '';
+  const normalizedTitle = typeof title === 'string' ? title.trim().slice(0, 140) : '';
+  const normalizedMessage = typeof message === 'string' ? message.trim().slice(0, 500) : '';
+  const normalizedType = typeof type === 'string' && ALLOWED_TYPES.has(type.trim().toLowerCase())
+    ? type.trim().toLowerCase()
+    : 'system';
+  const normalizedLink = typeof link === 'string' ? link.trim().slice(0, 300) : '';
+  const normalizedMeta = metadata && typeof metadata === 'object' && !Array.isArray(metadata)
+    ? metadata
+    : {};
+
+  if (!normalizedUserId || !normalizedTitle || !normalizedMessage) {
+    return null;
+  }
+
+  return {
+    userId: normalizedUserId,
+    title: normalizedTitle,
+    message: normalizedMessage,
+    type: normalizedType,
+    link: normalizedLink,
+    read: false,
+    metadata: normalizedMeta
+  };
+}
+
+const createNotification = async (input) => {
   try {
-    if (!userId) return null;
+    const payload = normalizeNotificationPayload(input);
+    if (!payload) return null;
+
     const notification = await Notification.create({
-      userId: String(userId),
-      title,
-      message,
-      type,
-      link,
-      read: false,
-      metadata,
+      ...payload,
       createdAt: new Date()
     });
     return notification;
@@ -28,5 +53,7 @@ const createNotification = async ({
 };
 
 module.exports = {
-  createNotification
+  createNotification,
+  normalizeNotificationPayload,
+  ALLOWED_TYPES
 };
