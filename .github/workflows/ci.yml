@@ -1,13 +1,14 @@
-name: ShopSphere CI
+name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
-    branches: [main]
+    branches: [ main ]
 
 jobs:
   backend-check:
+    name: Backend Syntax & Tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -20,18 +21,15 @@ jobs:
           cache: 'npm'
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
-      - name: Syntax check backend JavaScript files
+      - name: Syntax check backend JS files
         run: |
-          for f in $(find . -name '*.js' -not -path './node_modules/*'); do
-            node --check "$f"
-          done
+          find . -path ./node_modules -prune -o -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Run unit tests if present
         run: |
-          if [ -d tests/unit ]; then
-            node --test tests/unit/*.test.js
-          fi
+          if [ -d tests/unit ]; then node --test tests/unit/*.test.js; fi
 
   frontend-build:
+    name: Frontend Build
     runs-on: ubuntu-latest
     defaults:
       run:
