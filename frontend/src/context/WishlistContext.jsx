@@ -4,6 +4,16 @@ import { useToast } from './ToastContext';
 
 const WishlistContext = createContext();
 
+const parseJsonSafe = async (res) => {
+  const contentType = res.headers?.get?.('content-type') || '';
+  if (!contentType.includes('application/json')) return {};
+  try {
+    return await res.json();
+  } catch {
+    return {};
+  }
+};
+
 export const WishlistProvider = ({ children }) => {
   const { token, isAuthenticated } = useAuth();
   const { addToast } = useToast();
@@ -20,9 +30,9 @@ export const WishlistProvider = ({ children }) => {
       const res = await fetch('/api/wishlist', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
-      const data = await res.json();
-      if (data.success) {
-        setWishlist(data.wishlist || []);
+      const data = await parseJsonSafe(res);
+      if (res.ok && data.success && Array.isArray(data.wishlist)) {
+        setWishlist(data.wishlist);
       }
     } catch (err) {
       console.error('Error fetching wishlist:', err);
@@ -36,7 +46,8 @@ export const WishlistProvider = ({ children }) => {
   }, [fetchWishlist]);
 
   const isInWishlist = (productId) => {
-    return wishlist.some(item => item.productId === productId || item._id === productId);
+    if (!productId) return false;
+    return wishlist.some(item => item && (item.productId === productId || item._id === productId));
   };
 
   const toggleWishlist = async (product) => {
@@ -45,26 +56,30 @@ export const WishlistProvider = ({ children }) => {
       return;
     }
 
-    const prodId = product._id || product.id || product.productId;
+    const prodId = product?._id || product?.id || product?.productId;
+    if (!prodId) {
+      addToast('Unable to update wishlist for this item', 'error');
+      return;
+    }
     const exists = isInWishlist(prodId);
 
     if (exists) {
-      // Remove
       try {
-        const res = await fetch(`/api/wishlist/${prodId}`, {
+        const res = await fetch(`/api/wishlist/${encodeURIComponent(prodId)}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${token}` }
         });
-        const data = await res.json();
-        if (data.success) {
+        const data = await parseJsonSafe(res);
+        if (res.ok && data.success && Array.isArray(data.wishlist)) {
           setWishlist(data.wishlist);
           addToast('Removed from Wishlist', 'info');
+        } else {
+          addToast(data.message || 'Failed to remove item from wishlist', 'error');
         }
       } catch (err) {
         addToast(err.message, 'error');
       }
     } else {
-      // Add
       try {
         const res = await fetch('/api/wishlist', {
           method: 'POST',
@@ -74,10 +89,12 @@ export const WishlistProvider = ({ children }) => {
           },
           body: JSON.stringify({ productId: prodId })
         });
-        const data = await res.json();
-        if (data.success) {
+        const data = await parseJsonSafe(res);
+        if (res.ok && data.success && Array.isArray(data.wishlist)) {
           setWishlist(data.wishlist);
           addToast('Saved to Wishlist ❤️', 'success');
+        } else {
+          addToast(data.message || 'Failed to save item to wishlist', 'error');
         }
       } catch (err) {
         addToast(err.message, 'error');
@@ -86,15 +103,18 @@ export const WishlistProvider = ({ children }) => {
   };
 
   const removeFromWishlist = async (productId) => {
+    if (!productId) return;
     try {
-      const res = await fetch(`/api/wishlist/${productId}`, {
+      const res = await fetch(`/api/wishlist/${encodeURIComponent(productId)}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await parseJsonSafe(res);
+      if (res.ok && data.success && Array.isArray(data.wishlist)) {
         setWishlist(data.wishlist);
         addToast('Removed from Wishlist', 'info');
+      } else {
+        addToast(data.message || 'Failed to remove item from wishlist', 'error');
       }
     } catch (err) {
       addToast(err.message, 'error');
