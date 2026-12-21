@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
@@ -19,7 +20,8 @@ class JsonCollection {
     try {
       if (fs.existsSync(this.filePath)) {
         const raw = fs.readFileSync(this.filePath, 'utf8');
-        this.items = JSON.parse(raw || '[]');
+        const parsed = JSON.parse(raw || '[]');
+        this.items = Array.isArray(parsed) ? parsed : [];
       } else {
         this.items = [];
         this.save();
@@ -31,16 +33,23 @@ class JsonCollection {
   }
 
   save() {
+    const tmpPath = `${this.filePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
     try {
-      fs.writeFileSync(this.filePath, JSON.stringify(this.items, null, 2), 'utf8');
+      fs.writeFileSync(tmpPath, JSON.stringify(this.items, null, 2), 'utf8');
+      fs.renameSync(tmpPath, this.filePath);
     } catch (err) {
+      if (fs.existsSync(tmpPath)) {
+        try { fs.unlinkSync(tmpPath); } catch (_) { /* ignore cleanup error */ }
+      }
       console.error(`[DataStore] Error saving collection ${this.name}:`, err.message);
     }
   }
 
   find(filter = {}) {
+    if (!filter || typeof filter !== 'object') return [...this.items];
     return this.items.filter(item => {
       for (const key of Object.keys(filter)) {
+        if (!Object.prototype.hasOwnProperty.call(filter, key)) continue;
         if (filter[key] !== undefined && item[key] !== filter[key]) {
           return false;
         }
@@ -54,13 +63,14 @@ class JsonCollection {
   }
 
   findById(id) {
-    return this.items.find(item => (item._id || item.id) === String(id)) || null;
+    if (id === undefined || id === null) return null;
+    return this.items.find(item => String(item._id || item.id) === String(id)) || null;
   }
 
   create(doc) {
     const now = new Date().toISOString();
     const newDoc = {
-      _id: doc._id || 'doc_' + Math.random().toString(36).substring(2, 11) + Date.now().toString(36),
+      _id: doc._id || `doc_${crypto.randomBytes(8).toString('hex')}`,
       ...doc,
       createdAt: doc.createdAt || now,
       updatedAt: now
@@ -70,10 +80,10 @@ class JsonCollection {
     return newDoc;
   }
 
-  findByIdAndUpdate(id, update, options = { new: true }) {
-    const index = this.items.findIndex(item => (item._id || item.id) === String(id));
+  findByIdAndUpdate(id, update) {
+    const index = this.items.findIndex(item => String(item._id || item.id) === String(id));
     if (index === -1) return null;
-    
+
     const current = this.items[index];
     const updatedDoc = {
       ...current,
@@ -87,7 +97,7 @@ class JsonCollection {
   }
 
   findByIdAndDelete(id) {
-    const index = this.items.findIndex(item => (item._id || item.id) === String(id));
+    const index = this.items.findIndex(item => String(item._id || item.id) === String(id));
     if (index === -1) return null;
     const deleted = this.items.splice(index, 1)[0];
     this.save();
@@ -127,8 +137,17 @@ const connectDB = async () => {
   }
 };
 
+const disconnectDB = async () => {
+  if (isConnectedMongo) {
+    await mongoose.disconnect();
+    isConnectedMongo = false;
+  }
+};
+
 module.exports = {
   connectDB,
+  disconnectDB,
   isConnectedMongo: () => isConnectedMongo,
+  JsonCollection,
   collections
 };
