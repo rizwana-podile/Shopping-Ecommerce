@@ -1,77 +1,91 @@
 # ShopSphere - Full-Stack E-Commerce Platform
 
-Production-style Indian marketplace application inspired by Flipkart and Amazon with complete 4-portal architecture (Customer, Admin, Seller, Delivery), 107 realistic seeded products, dual-mode database engine, real notifications, multi-step checkout with COD & mock UPI QR payments, visual order tracking timeline, and printable GST tax invoices.
+Multi-portal marketplace application featuring Customer, Admin, Seller, and Delivery workflows, dual-mode persistence (MongoDB with automatic JSON document store fallback), real-time notifications, multi-step checkout (COD & mock UPI QR), visual order tracking, and printable GST tax invoices.
 
 ---
 
-## 🚀 Quick Start (1-Click)
+## Prerequisites
 
-- Double-click **`start.bat`** to start both Backend (Port 5001) and Frontend (Port 5174) and open your browser automatically.
-- Double-click **`stop.bat`** to cleanly stop ShopSphere services without affecting any other projects.
+- Node.js 20+
+- npm 10+
+- Optional: MongoDB 7+ (automatically falls back to persistent JSON storage under `backend/data/store/` when MongoDB is unavailable)
+- Optional: Docker & Docker Compose
 
 ---
 
-## 💻 Manual Commands
+## Local Setup
 
-If you prefer starting services via terminal:
+```bash
+# Install backend and frontend dependencies
+npm run install:all
 
-### Terminal 1: Backend
-```cmd
-cd backend
-node server.js
+# Configure environment variables
+cp backend/.env.example backend/.env
 ```
-*Runs on: `http://localhost:5001`*
 
-### Terminal 2: Frontend
-```cmd
-cd frontend
-npm run dev
+Run the API and frontend in separate terminals:
+
+```bash
+# Terminal 1: Backend API (http://localhost:5000)
+npm run dev:backend
+
+# Terminal 2: Frontend Vite dev server (http://localhost:5173)
+npm run dev:frontend
 ```
-*Runs on: `http://localhost:5174`*
+
+### Environment Variables (`backend/.env`)
+
+| Variable | Description | Default |
+|---|---|---|
+| `PORT` | API server listening port | `5000` |
+| `NODE_ENV` | Runtime environment (`development` / `production`) | `development` |
+| `JWT_SECRET` | Secret key for signing JWT tokens (required in production) | dev fallback |
+| `MONGODB_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/shopsphere` |
 
 ---
 
-## 🌐 Platform URLs
+## Docker Quick Start
 
-- **Customer Shopping App:** [http://localhost:5174/](http://localhost:5174/)
-- **Admin Dashboard:** [http://localhost:5174/admin](http://localhost:5174/admin)
-- **Seller Central:** [http://localhost:5174/seller](http://localhost:5174/seller)
-- **Delivery Operations:** [http://localhost:5174/delivery](http://localhost:5174/delivery)
-- **Backend API Health:** [http://localhost:5001/api/health](http://localhost:5001/api/health)
+```bash
+JWT_SECRET=your-secure-random-secret docker compose up --build
+```
 
 ---
 
-## 🔑 One-Click Demo Accounts
+## Testing & Verification
 
-Use the **1-Click Demo Switcher** bar at the top of the webpage, or log in with these credentials:
+```bash
+# Run backend unit tests
+npm run test:backend
 
-| Portal | Email | Password | URL |
-| :--- | :--- | :--- | :--- |
-| **Customer** | `customer@shopsphere.com` | `customer123` | [http://localhost:5174/](http://localhost:5174/) |
-| **Admin** | `admin@shopsphere.com` | `admin123` | [http://localhost:5174/admin](http://localhost:5174/admin) |
-| **Seller** | `seller@shopsphere.com` | `seller123` | [http://localhost:5174/seller](http://localhost:5174/seller) |
-| **Delivery Agent** | `delivery@shopsphere.com` | `delivery123` | [http://localhost:5174/delivery](http://localhost:5174/delivery) |
-
-*Courier Delivery OTP for testing:* **`1234`**
+# Build frontend for production
+npm run build:frontend
+```
 
 ---
 
-## 🏷️ Test Coupons Available
-- `WELCOME10`: 10% off on first order (Min ₹499)
-- `FASHION15`: 15% off on fashion & jewellery (Min ₹999)
-- `SAVE20`: 20% off on festive orders (Min ₹1,999)
+## Platform Portals
+
+- **Customer Storefront:** `/`
+- **Admin Dashboard:** `/admin`
+- **Seller Central:** `/seller`
+- **Delivery Operations:** `/delivery`
+- **Backend Health Check:** `GET /api/health`
+
+## Demo Accounts (Development)
+
+| Portal | Email | Password |
+|---|---|---|
+| **Customer** | `customer@shopsphere.com` | `customer123` |
+| **Admin** | `admin@shopsphere.com` | `admin123` |
+| **Seller** | `seller@shopsphere.com` | `seller123` |
+| **Delivery** | `delivery@shopsphere.com` | `delivery123` |
+
+*Delivery confirmation OTP for testing:* `1234`
+
+## Sample Coupons
+
+- `WELCOME10`: 10% off first order (Min ₹499)
+- `FASHION15`: 15% off fashion & jewellery (Min ₹999)
+- `SAVE20`: 20% off festive orders (Min ₹1,999)
 - `FREESHIP`: Free express shipping waiver
-
----
-
-## 🐳 Docker & Testing
-
-```bash
-JWT_SECRET=your_secure_secret docker compose up -d --build
-```
-
-Run backend unit tests:
-```bash
-cd backend
-node --test tests/unit/*.test.js
-```
