@@ -1,19 +1,29 @@
 const { isConnectedMongo, collections } = require('../config/db');
 
+const safeRegexTest = (pattern, options, value) => {
+  try {
+    const safeOpts = typeof options === 'string' ? options.replace(/[^gimsuy]/g, '') : 'i';
+    const regex = new RegExp(String(pattern), safeOpts);
+    return regex.test(String(value ?? ''));
+  } catch (_) {
+    return String(value ?? '').toLowerCase().includes(String(pattern ?? '').toLowerCase());
+  }
+};
+
 function createModel(collectionName, mongooseModel) {
   return {
     async find(filter = {}, options = {}) {
       if (isConnectedMongo() && mongooseModel) {
         let q = mongooseModel.find(filter);
         if (options.sort) q = q.sort(options.sort);
-        if (options.skip) q = q.skip(options.skip);
-        if (options.limit) q = q.limit(options.limit);
+        if (options.skip) q = q.skip(Math.max(0, Number(options.skip) || 0));
+        if (options.limit) q = q.limit(Math.max(0, Number(options.limit) || 0));
         return await q.lean();
       }
 
       const col = collections[collectionName];
-      let results = col.items.filter(item => {
-        for (const [key, val] of Object.entries(filter)) {
+      const results = col.items.filter(item => {
+        for (const [key, val] of Object.entries(filter || {})) {
           if (val === undefined) continue;
           if (val && typeof val === 'object' && !Array.isArray(val)) {
             if (val.$in && Array.isArray(val.$in)) {
@@ -24,14 +34,7 @@ function createModel(collectionName, mongooseModel) {
             if (val.$gt !== undefined && item[key] <= val.$gt) return false;
             if (val.$lt !== undefined && item[key] >= val.$lt) return false;
             if (val.$regex !== undefined) {
-              let regex;
-              try {
-                regex = new RegExp(String(val.$regex), val.$options || 'i');
-              } catch (_) {
-                const escaped = String(val.$regex).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                regex = new RegExp(escaped, val.$options || 'i');
-              }
-              if (!regex.test(item[key] || '')) return false;
+              if (!safeRegexTest(val.$regex, val.$options, item[key])) return false;
             }
           } else if (item[key] !== val) {
             return false;
@@ -41,20 +44,28 @@ function createModel(collectionName, mongooseModel) {
       });
 
       if (options.sort) {
-        const [sortKey, sortDir] = typeof options.sort === 'object' 
-          ? Object.entries(options.sort)[0] 
-          : [options.sort.replace(/^-/, ''), options.sort.startsWith('-') ? -1 : 1];
-        results.sort((a, b) => {
-          const valA = a[sortKey];
-          const valB = b[sortKey];
-          if (valA < valB) return sortDir === -1 ? 1 : -1;
-          if (valA > valB) return sortDir === -1 ? -1 : 1;
-          return 0;
-        });
+        const entry = typeof options.sort === 'object'
+          ? Object.entries(options.sort)[0]
+          : [String(options.sort).replace(/^-/, ''), String(options.sort).startsWith('-') ? -1 : 1];
+        if (entry) {
+          const [sortKey, sortDir] = entry;
+          results.sort((a, b) => {
+            const valA = a[sortKey];
+            const valB = b[sortKey];
+            if (valA === valB) return 0;
+            if (valA === undefined || valA === null) return sortDir === -1 ? 1 : -1;
+            if (valB === undefined || valB === null) return sortDir === -1 ? -1 : 1;
+            if (valA < valB) return sortDir === -1 ? 1 : -1;
+            if (valA > valB) return sortDir === -1 ? -1 : 1;
+            return 0;
+          });
+        }
       }
 
-      const skip = options.skip || 0;
-      const limit = options.limit || results.length;
+      const rawSkip = Number(options.skip);
+      const skip = Number.isFinite(rawSkip) && rawSkip > 0 ? Math.floor(rawSkip) : 0;
+      const rawLimit = Number(options.limit);
+      const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.floor(rawLimit) : results.length;
       return results.slice(skip, skip + limit);
     },
 
@@ -105,4 +116,4 @@ function createModel(collectionName, mongooseModel) {
   };
 }
 
-module.exports = { createModel };
+module.exports = { createModel, safeRegexTest };
