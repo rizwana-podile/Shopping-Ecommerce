@@ -2,10 +2,14 @@
   "name": "shopsphere-ecommerce",
   "version": "1.0.0",
   "private": true,
+  "description": "ShopSphere full-stack multi-portal e-commerce platform",
   "scripts": {
     "start:backend": "npm --prefix backend start",
-    "start:frontend": "npm --prefix frontend run dev",
-    "build": "npm --prefix frontend run build",
-    "test": "npm --prefix backend test"
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "seed": "npm --prefix backend run seed",
+    "test:backend": "node --test backend/tests/unit/*.test.js",
+    "install:all": "npm --prefix backend install && npm --prefix frontend install"
   }
 }
