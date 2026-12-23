@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 const ProtectedRoute = ({ children, allowedRoles = [] }) => {
@@ -33,7 +33,7 @@ const ProtectedRoute = ({ children, allowedRoles = [] }) => {
             Your current account role (<span className="font-bold text-slate-800 uppercase">{role}</span>) does not have permission to view this portal.
           </p>
           <div className="flex items-center justify-center space-x-3">
-            <Navigate to="/" replace />
+            <Link to="/" className="inline-flex items-center px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition">Return to Home</Link>
           </div>
         </div>
       </div>
