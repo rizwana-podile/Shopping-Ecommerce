@@ -13,10 +13,15 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
         onClose();
       }
     };
+    const handleEscape = (e) => { if (e.key === 'Escape') onClose(); };
     if (isOpen) {
       document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleEscape);
     }
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -90,7 +95,7 @@ const NotificationDropdown = ({ isOpen, onClose }) => {
                   <div className="flex items-center justify-between mb-1">
                     <h4 className="text-xs font-semibold text-slate-900 truncate">{n.title}</h4>
                     <span className="text-[10px] text-slate-400 whitespace-nowrap ml-2">
-                      {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {n.createdAt && !Number.isNaN(new Date(n.createdAt).getTime()) ? new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{n.message}</p>
