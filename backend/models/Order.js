@@ -11,13 +11,13 @@ const orderSchema = new mongoose.Schema({
     productId: { type: String, required: true },
     title: { type: String, required: true },
     image: { type: String, required: true },
-    price: { type: Number, required: true },
+    price: { type: Number, required: true, min: 0 },
     originalPrice: { type: Number },
-    quantity: { type: Number, required: true, default: 1 },
+    quantity: { type: Number, required: true, default: 1, min: 1 },
     size: { type: String, default: '' },
     color: { type: String, default: '' },
     sellerId: { type: String },
-    subtotal: { type: Number, required: true }
+    subtotal: { type: Number, required: true, min: 0 }
   }],
   shippingAddress: {
     fullName: String,
@@ -30,7 +30,7 @@ const orderSchema = new mongoose.Schema({
   },
   deliveryMethod: { type: String, default: 'Standard' },
   pricing: {
-    subtotal: { type: Number, required: true },
+    subtotal: { type: Number, required: true, min: 0 },
     discount: { type: Number, default: 0 },
     couponCode: { type: String, default: '' },
     couponDiscount: { type: Number, default: 0 },
