@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const { createModel } = require('./dataAdapter');
@@ -14,7 +15,7 @@ const userSchema = new mongoose.Schema({
   phone: { type: String, default: '' },
   avatar: { type: String, default: '' },
   addresses: [{
-    _id: { type: String, default: () => 'addr_' + Math.random().toString(36).substr(2, 9) },
+    _id: { type: String, default: () => 'addr_' + crypto.randomUUID().slice(0, 12) },
     fullName: String,
     phone: String,
     street: String,
@@ -40,6 +41,7 @@ const MongooseUser = mongoose.models.User || mongoose.model('User', userSchema);
 const UserModel = createModel('users', MongooseUser);
 
 UserModel.comparePassword = async function(enteredPassword, hashedPassword) {
+  if (typeof enteredPassword !== 'string' || typeof hashedPassword !== 'string' || !hashedPassword) return false;
   return await bcrypt.compare(enteredPassword, hashedPassword);
 };
 
