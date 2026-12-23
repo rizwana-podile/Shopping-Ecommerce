@@ -1,18 +1,28 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from 'lucide-react';
 
 const ToastContext = createContext();
 
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
+  const seqRef = useRef(0);
+  const timersRef = useRef(new Set());
+
+  useEffect(() => () => {
+    timersRef.current.forEach((t) => clearTimeout(t));
+    timersRef.current.clear();
+  }, []);
 
   const addToast = useCallback((message, type = 'success', duration = 3500) => {
-    const id = Date.now() + Math.random().toString(36).substr(2, 4);
+    seqRef.current += 1;
+    const id = `${Date.now()}-${seqRef.current}`;
     setToasts(prev => [...prev, { id, message, type }]);
 
-    setTimeout(() => {
+    const timer = setTimeout(() => {
+      timersRef.current.delete(timer);
       setToasts(prev => prev.filter(t => t.id !== id));
     }, duration);
+    timersRef.current.add(timer);
   }, []);
 
   const removeToast = (id) => {
@@ -22,7 +32,7 @@ export const ToastProvider = ({ children }) => {
   return (
     <ToastContext.Provider value={{ addToast }}>
       {children}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md w-full px-4 pointer-events-none">
+      <div role="status" aria-live="polite" className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md w-full px-4 pointer-events-none">
         {toasts.map(toast => (
           <div
             key={toast.id}
