@@ -4,7 +4,10 @@ const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => localStorage.getItem('shopsphere_token') || null);
+  const safeGetToken = () => { try { return localStorage.getItem('shopsphere_token') || null; } catch { return null; } };
+  const safeRemoveToken = () => { try { safeRemoveToken(); } catch { /* ignore */ } };
+  const parseJsonSafe = async (res) => { try { return await res.json(); } catch { return {}; } };
+  const [token, setToken] = useState(safeGetToken);
   const [loading, setLoading] = useState(true);
 
   // Fetch current user if token exists
@@ -15,8 +18,8 @@ export const AuthProvider = ({ children }) => {
           'Authorization': `Bearer ${jwtToken || token}`
         }
       });
-      const data = await res.json();
-      if (data.success && data.user) {
+      const data = await parseJsonSafe(res);
+      if (res.ok && data.success && data.user) {
         setUser(data.user);
       } else {
         // Token invalid
